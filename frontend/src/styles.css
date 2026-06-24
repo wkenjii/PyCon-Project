@@ -613,6 +613,12 @@ h3 {
   grid-template-columns: minmax(0, 1fr) 174px;
 }
 
+.match-column {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
 .role-path {
   color: #65716b;
   display: block;
@@ -700,6 +706,28 @@ h3 {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
   visibility: visible;
+}
+
+.live-demand-badge {
+  background: #f4f8ff;
+  border: 1px solid #ccd9ef;
+  border-radius: 8px;
+  color: #284567;
+  display: grid;
+  gap: 3px;
+  line-height: 1.25;
+  padding: 8px 10px;
+}
+
+.live-demand-badge span {
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.live-demand-badge small {
+  color: #63728a;
+  font-size: 0.74rem;
+  font-weight: 700;
 }
 
 .fit-bar {

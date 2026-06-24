@@ -7,6 +7,7 @@ from typing import Any
 
 from .models import (
     AssessmentSummary,
+    LiveDemand,
     PriorityMissingSkill,
     Recommendation,
     RecommendationResponse,
@@ -18,10 +19,31 @@ from .models import (
 
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "roles.generated.json"
+DEMAND_PATH = Path(__file__).resolve().parents[1] / "data" / "demand_cache.json"
 
 
 def _norm(value: str) -> str:
     return " ".join(value.lower().strip().split())
+
+
+def _load_demand_cache() -> dict[str, dict[str, Any]]:
+    if not DEMAND_PATH.exists():
+        return {}
+
+    with DEMAND_PATH.open("r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+
+    if not isinstance(payload, dict):
+        return {}
+
+    return {
+        str(title): data
+        for title, data in payload.items()
+        if isinstance(data, dict)
+    }
+
+
+DEMAND_CACHE = _load_demand_cache()
 
 
 class RoleRepository:
@@ -164,6 +186,7 @@ class RoleRepository:
                     missing_skills=[skill.title for skill in ranked_missing],
                     priority_missing_skills=ranked_missing[:3],
                     other_missing_skills=[skill.title for skill in ranked_missing[3:]],
+                    live_demand=self._live_demand(candidate["title"]),
                 )
             )
 
@@ -220,6 +243,19 @@ class RoleRepository:
             f"Appears in {frequency} {role_label} across the dataset, "
             "so it is a more transferable gap to close first."
         )
+
+    @staticmethod
+    def _live_demand(role_title: str) -> LiveDemand | None:
+        demand = DEMAND_CACHE.get(role_title)
+        if demand is None:
+            return None
+
+        openings = demand.get("openings")
+        fetched_at = demand.get("fetched_at")
+        if not isinstance(openings, int) or not isinstance(fetched_at, str):
+            return None
+
+        return LiveDemand(openings=openings, fetched_at=fetched_at)
 
     @staticmethod
     def _summary(role: dict[str, Any]) -> RoleSummary:

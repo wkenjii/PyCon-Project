@@ -28,6 +28,11 @@ class PriorityMissingSkill(BaseModel):
     reason: str
 
 
+class LiveDemand(BaseModel):
+    openings: int
+    fetched_at: str
+
+
 class Recommendation(BaseModel):
     role: RoleSummary
     score: float = Field(ge=0, le=1)
@@ -38,6 +43,7 @@ class Recommendation(BaseModel):
     missing_skills: list[str]
     priority_missing_skills: list[PriorityMissingSkill]
     other_missing_skills: list[str]
+    live_demand: LiveDemand | None = None
 
 
 class RecommendationResponse(BaseModel):

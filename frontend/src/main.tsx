@@ -47,6 +47,11 @@ type PriorityMissingSkill = {
   reason: string;
 };
 
+type LiveDemand = {
+  openings: number;
+  fetched_at: string;
+};
+
 type Recommendation = {
   role: RoleSummary;
   score: number;
@@ -57,6 +62,7 @@ type Recommendation = {
   missing_skills: string[];
   priority_missing_skills: PriorityMissingSkill[];
   other_missing_skills: string[];
+  live_demand: LiveDemand | null;
 };
 
 type RecommendationResponse = {
@@ -488,11 +494,19 @@ function RecommendationCard({ recommendation }: { recommendation: Recommendation
           <span className="role-path">{recommendation.role.sector} / {recommendation.role.track}</span>
           <h3>{recommendation.role.title}</h3>
         </div>
-        <div className="match-score" tabIndex={0} aria-label={`Transfer match. ${tooltipText}`}>
-          <span className="match-label">Transfer match</span>
-          <strong>{recommendation.match_percent}%</strong>
-          <span className="match-basis">{recommendation.shared_skill_count} of {recommendation.role.skill_count} skills</span>
-          <span className="score-tooltip" role="tooltip">{tooltipText}</span>
+        <div className="match-column">
+          <div className="match-score" tabIndex={0} aria-label={`Transfer match. ${tooltipText}`}>
+            <span className="match-label">Transfer match</span>
+            <strong>{recommendation.match_percent}%</strong>
+            <span className="match-basis">{recommendation.shared_skill_count} of {recommendation.role.skill_count} skills</span>
+            <span className="score-tooltip" role="tooltip">{tooltipText}</span>
+          </div>
+          {recommendation.live_demand && (
+            <div className="live-demand-badge" title={`Fetched ${recommendation.live_demand.fetched_at}`}>
+              <span>🔵 {recommendation.live_demand.openings} live openings in SG</span>
+              <small>Demand validated against live job postings.</small>
+            </div>
+          )}
         </div>
       </div>
 
